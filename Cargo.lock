@@ -622,6 +622,8 @@ dependencies = [
  "cadcraft-ui-egui",
  "chrono",
  "clap",
+ "collabcraft-share",
+ "craft-cloud-client",
  "craft-ui",
  "craft-update",
  "craft-window",
@@ -637,6 +639,7 @@ dependencies = [
  "serde_json",
  "sys-locale",
  "thiserror 2.0.21",
+ "ureq",
  "windows",
  "winit",
  "winresource",
@@ -799,6 +802,7 @@ dependencies = [
  "cadcraft-io",
  "cadcraft-render",
  "chrono",
+ "craft-cloud",
  "craft-ui",
  "craft-update",
  "craft-window",
@@ -823,6 +827,9 @@ dependencies = [
  "cadcraft-fonts",
  "cadcraft-io",
  "cadcraft-ui-egui",
+ "collabcraft-share",
+ "craft-cloud",
+ "craft-cloud-client",
  "craft-web-api",
  "craft-web-host",
  "eframe",
@@ -1016,6 +1023,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "collabcraft-share"
+version = "0.1.0"
+source = "git+https://github.com/wdunn001/collab-craft?branch=quasarke#a5682051f6fe14ae89bb901e4909a277f0ce509d"
+dependencies = [
+ "craft-cloud",
+ "craft-cloud-client",
+ "craft-ui",
+ "wasm-bindgen-futures",
+]
+
+[[package]]
 name = "color"
 version = "0.3.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1140,29 +1158,99 @@ dependencies = [
 ]
 
 [[package]]
+name = "craft-cloud"
+version = "0.1.0"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
+dependencies = [
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "craft-cloud-client"
+version = "0.1.0"
+source = "git+https://github.com/wdunn001/collab-craft?branch=quasarke#a5682051f6fe14ae89bb901e4909a277f0ce509d"
+dependencies = [
+ "craft-cloud",
+ "craft-collab",
+ "craft-esign",
+ "js-sys",
+ "log",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "ureq",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
+name = "craft-codepage"
+version = "0.1.0"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
+
+[[package]]
+name = "craft-collab"
+version = "0.1.0"
+source = "git+https://github.com/wdunn001/collab-craft?branch=quasarke#a5682051f6fe14ae89bb901e4909a277f0ce509d"
+dependencies = [
+ "craft-crdt",
+ "js-sys",
+ "log",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "wasm-bindgen",
+]
+
+[[package]]
+name = "craft-crdt"
+version = "0.1.0"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
+dependencies = [
+ "postcard",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "craft-docpath"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=92d392cff132eaf53e13afff77f38b5c11b73aa0#92d392cff132eaf53e13afff77f38b5c11b73aa0"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
 
 [[package]]
 name = "craft-dxf"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=006e4df225fca57e95ead0fb1f91920900798a99#006e4df225fca57e95ead0fb1f91920900798a99"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
 dependencies = [
+ "craft-codepage",
  "encoding_rs",
+ "kurbo",
  "log",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "craft-esign"
+version = "0.1.0"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
+dependencies = [
+ "craft-cloud",
+ "serde",
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "craft-fonts-build"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=92d392cff132eaf53e13afff77f38b5c11b73aa0#92d392cff132eaf53e13afff77f38b5c11b73aa0"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
 
 [[package]]
 name = "craft-i18n"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=92d392cff132eaf53e13afff77f38b5c11b73aa0#92d392cff132eaf53e13afff77f38b5c11b73aa0"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
 dependencies = [
  "fixed_decimal",
  "icu_decimal",
@@ -1185,7 +1273,7 @@ dependencies = [
 [[package]]
 name = "craft-pdf"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=92d392cff132eaf53e13afff77f38b5c11b73aa0#92d392cff132eaf53e13afff77f38b5c11b73aa0"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
 dependencies = [
  "hayro-syntax",
  "krilla",
@@ -1195,8 +1283,9 @@ dependencies = [
 [[package]]
 name = "craft-ui"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=92d392cff132eaf53e13afff77f38b5c11b73aa0#92d392cff132eaf53e13afff77f38b5c11b73aa0"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
 dependencies = [
+ "craft-cloud",
  "craft-fonts-build",
  "craft-i18n",
  "egui",
@@ -1207,6 +1296,7 @@ dependencies = [
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
  "serde",
+ "serde_json",
  "skrifa 0.44.0",
  "wasm-bindgen",
  "wasm-bindgen-futures",
@@ -1216,7 +1306,7 @@ dependencies = [
 [[package]]
 name = "craft-update"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=6e03f65bf45181db77ba6229716e6624db9eb25b#6e03f65bf45181db77ba6229716e6624db9eb25b"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
 dependencies = [
  "chrono",
  "dunce",
@@ -1243,7 +1333,7 @@ dependencies = [
 [[package]]
 name = "craft-web-api"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=fd5e2feff6ea25bed371a99cc732b3968d621505#fd5e2feff6ea25bed371a99cc732b3968d621505"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
 dependencies = [
  "js-sys",
  "serde_json",
@@ -1254,7 +1344,7 @@ dependencies = [
 [[package]]
 name = "craft-web-host"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=fd5e2feff6ea25bed371a99cc732b3968d621505#fd5e2feff6ea25bed371a99cc732b3968d621505"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
 dependencies = [
  "wasm-bindgen",
  "web-sys",
@@ -1263,7 +1353,7 @@ dependencies = [
 [[package]]
 name = "craft-window"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=92d392cff132eaf53e13afff77f38b5c11b73aa0#92d392cff132eaf53e13afff77f38b5c11b73aa0"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
 dependencies = [
  "egui",
  "objc2 0.6.5",
@@ -1604,6 +1694,18 @@ dependencies = [
  "bytemuck",
  "serde",
 ]
+
+[[package]]
+name = "embedded-io"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ef1a6892d9eef45c8fa6b9e0086428a2cca8491aca8f787c534a3d6d0bcb3ced"
+
+[[package]]
+name = "embedded-io"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
 
 [[package]]
 name = "encoding_rs"
@@ -2254,7 +2356,7 @@ checksum = "9f4d0e94ddd48749f06bbe4e5389fb9799a0c45bcaf00495042076ef05e3241a"
 [[package]]
 name = "hayro-jbig2"
 version = "0.3.0"
-source = "git+https://github.com/storytold/craft-libs?rev=92d392cff132eaf53e13afff77f38b5c11b73aa0#92d392cff132eaf53e13afff77f38b5c11b73aa0"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
 dependencies = [
  "hayro-ccitt",
 ]
@@ -2268,7 +2370,7 @@ checksum = "c75ab947623ef4ccaa7acf0579edf7cbb5a73838e3839a7be73335e522f433a1"
 [[package]]
 name = "hayro-syntax"
 version = "0.7.2"
-source = "git+https://github.com/storytold/craft-libs?rev=92d392cff132eaf53e13afff77f38b5c11b73aa0#92d392cff132eaf53e13afff77f38b5c11b73aa0"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
 dependencies = [
  "hayro-jbig2",
  "hayro-jpeg2000",
@@ -2759,7 +2861,7 @@ dependencies = [
 [[package]]
 name = "krilla"
 version = "0.8.2"
-source = "git+https://github.com/storytold/craft-libs?rev=92d392cff132eaf53e13afff77f38b5c11b73aa0#92d392cff132eaf53e13afff77f38b5c11b73aa0"
+source = "git+https://github.com/wdunn001/craft-libs?branch=quasarke#570d2be4ca4a60429d8db7f8569d8586eb0b07ab"
 dependencies = [
  "base64 0.22.1",
  "bumpalo",
@@ -3804,6 +3906,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6764c3b5dd454e283a30e6dfe78e9b31096d9e32036b5d1eaac7a6119ccb9a24"
 dependencies = [
  "cobs",
+ "embedded-io 0.4.0",
+ "embedded-io 0.6.1",
  "serde",
 ]
 
@@ -5013,6 +5117,7 @@ dependencies = [
  "rustls-platform-verifier",
  "ureq-proto",
  "utf8-zero",
+ "webpki-roots",
 ]
 
 [[package]]
@@ -5374,6 +5479,15 @@ name = "webpki-root-certs"
 version = "1.0.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e49d0e65abc00c142e8f9428da991da9f1a250c39be97459901eb12b9b49f62a"
+dependencies = [
+ "rustls-pki-types",
+]
+
+[[package]]
+name = "webpki-roots"
+version = "1.0.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7265c9301c16a8711c992c2d8da90ee77ef54b1ed51482d6dfeb00dc756b1297"
 dependencies = [
  "rustls-pki-types",
 ]
