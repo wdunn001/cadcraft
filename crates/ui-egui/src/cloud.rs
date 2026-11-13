@@ -26,7 +26,7 @@ use cadcraft_doc::Drawing;
 pub use craft_cloud::{Capability, Entry, EntryKind};
 pub use craft_ui::cloud::{
     Account, Busy, CloudApp, CloudBackend, CloudFiles, Conflict, CopyFormat, Destination, DocumentKind, Event, Fault, Folder, Job, Link, Origin,
-    Post, SaveIntent, Source, UNAVAILABLE, available, browse, can_converse, conflict_modal, destination_name, has_target, link, load_shared,
+    Post, Source, UNAVAILABLE, available, browse, can_converse, conflict_modal, destination_name, has_target, link, load_shared,
     open_entry, open_page, origin, parent_of, prefers_cloud, progress, reload_active, save, save_as, save_page, share_button, shares, sign_in,
     sign_out, start, who, work_together,
 };
@@ -71,9 +71,6 @@ pub type Sent = HashMap<u64, Arc<Drawing>>;
 /// Drain CollabCraft answers on the UI thread.
 pub fn pump(app: &mut CadApp, ctx: &egui::Context) {
     craft_ui::cloud::pump(app, ctx);
-    if !matches!(app.cloud.busy, Some(Busy::Encoding { .. })) {
-        app.cloud_encode = false;
-    }
 }
 
 /// Output file name for a cloud save, from the destination and preferred format.
@@ -185,41 +182,6 @@ impl CloudApp for CadApp {
         Ok(bytes)
     }
 
-    /// Snapshot on the UI thread; encode off it (desktop) or on the calling task (wasm).
-    fn begin_encode(&mut self, intent: SaveIntent) -> Result<(), String> {
-        if self.cloud_encode {
-            return Err("a cloud save is already preparing".into());
-        }
-        let doc = self.session.docs.iter().find(|d| d.uid == intent.uid).ok_or("no drawing open")?;
-        let snapshot = Arc::clone(&doc.doc);
-        let dest = Destination { name: &intent.name, mime: intent.mime.as_deref() };
-        let name = output_name(&intent.name, &dest.extension(), self.ui.save_format.as_str());
-        let uid = intent.uid;
-        self.cloud_sent.insert(uid, snapshot.clone());
-
-        #[cfg(target_arch = "wasm32")]
-        {
-            let bytes = cadcraft_io::write(&snapshot, &name).map_err(|e| Fault::Refused(e.to_string()));
-            self.cloud.post(Event::Encoded { intent, bytes });
-            return Ok(());
-        }
-
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            self.cloud_encode = true;
-            let tx = self.cloud.event_sender();
-            std::thread::Builder::new().name("cloud-encode".into()).spawn(move || {
-                let bytes = cadcraft_io::write(&snapshot, &name).map_err(|e| Fault::Refused(e.to_string()));
-                let _ = tx.send(Event::Encoded { intent, bytes });
-            }).map_err(|e| {
-                self.cloud_encode = false;
-                self.cloud_sent.remove(&uid);
-                format!("could not start cloud encode: {e}")
-            })?;
-            Ok(())
-        }
-    }
-
     fn close(&mut self, uid: u64) {
         if let Some(index) = self.session.docs.iter().position(|d| d.uid == uid) {
             // The engine's close command handles canceling the running command
@@ -293,18 +255,6 @@ impl CloudApp for CadApp {
 
     fn save_note(&self) -> Option<String> {
         Some(self.tr("The drawing is saved as a DXF or DWG file in the folder above."))
-    }
-
-    fn recents(&self) -> Vec<String> {
-        self.ui.recent_files.clone()
-    }
-
-    fn open_recent(&mut self, path: &str) {
-        let _ = self.run("open", json!({ "path": path }));
-    }
-
-    fn browse_local(&mut self) {
-        let _ = self.run("open", json!({}));
     }
 
     fn style(&self, _ui: &Ui) -> craft_ui::cloud::CloudStyle {

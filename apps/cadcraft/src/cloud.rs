@@ -105,6 +105,16 @@ impl Worker {
                 });
                 self.post(Event::Account(answer));
             }
+            Job::SignIn => {
+                // An explicit press on Sign in: the same account probe, because
+                // `call` runs the device flow when no session exists, reporting
+                // the browser URL on the way.
+                let answer = self.call(|client| client.me()).map(|me| {
+                    remember_account(&me.id, &me.display);
+                    Account { display: me.display, capabilities: me.capabilities, provider_linked: me.provider_linked }
+                });
+                self.post(Event::Account(answer));
+            }
             Job::LinkStart => match self.call(|client| client.link_start()) {
                 Ok(start) => self.post(Event::Browser { url: start.login_url, handle: Some(start.handle) }),
                 Err(fault) => self.post(Event::Linked(Err(fault))),
