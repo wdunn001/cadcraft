@@ -58,6 +58,10 @@ fn cookie_has(name: &str) -> bool {
     let Some(document) = web_sys::window().and_then(|w| w.document()) else {
         return false;
     };
+    // `cookie` lives on HtmlDocument; an XML document simply has no cookie.
+    let Ok(document) = document.dyn_into::<web_sys::HtmlDocument>() else {
+        return false;
+    };
     let Ok(cookie) = document.cookie() else {
         return false;
     };
