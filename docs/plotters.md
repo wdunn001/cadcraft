@@ -16,12 +16,23 @@ The built-in devices come first:
 
 They offer the standard sizes:
 
-- ISO 216 A0–A6 and B0–B5
+- ISO 216 A0–A6 and B0–B6
+- JIS B4–B6 (JIS P 0138) by explicit name: `B4 (JIS)`/`JIS B4`, `B5 (JIS)`/`JIS B5` and
+  `B6 (JIS)`/`JIS B6` (257×364, 182×257 and 128×182 mm). The bare `B4`/`B5`/`B6` stay the ISO
+  sizes (250×353, 176×250 and 125×176 mm)
+- Japanese stationery: Japanese Postcard (はがき, 100×148 mm), Japanese Double Postcard (往復はがき,
+  148×200 mm), Japanese Envelope #3 (長形3号, 120×235 mm), Japanese Envelope Kaku #2 (角形2号,
+  240×332 mm) and 四六判 (127×188 mm)
 - ANSI A–E and Legal
 - ARCH A–E and E1
 
-ISO sheets have 5 mm margins. Inch sheets have quarter-inch (6.35 mm) margins. A page setup
-with the device `None` plots to PDF on the page setup's paper, as before.
+Metric sheets (ISO and JIS) have 5 mm margins, inch sheets have quarter-inch (6.35 mm) margins.
+A page setup with the device `None` plots to PDF on the page setup's paper, as before. Paper names
+resolve case-insensitively and ignore spaces, hyphens and parentheses (`B5 (JIS)`, `b5-jis`,
+`はがき`).
+
+`B4`/`B5` keep meaning the ISO sizes, so a drawing or caller that used them doesn't change; a plot
+that means JIS B4/B5 says `B4 (JIS)`/`B5 (JIS)`. A drawing keeps the sheet size it stored.
 
 User devices are files in our own format, kept in the `plotters` folder of the CADCraft
 settings directory:
@@ -32,7 +43,8 @@ settings directory:
 | macOS | `~/Library/Application Support/CADCraft/plotters` |
 | Windows | `%APPDATA%\CADCraft\plotters` |
 
-`CADCRAFT_CONFIG_DIR` replaces the settings directory. On the web, devices last for the
+`CADCRAFT_CONFIG_DIR` replaces the settings directory; empty means none (`cadcraft-cli`:
+`--config-dir`, which falls back to the same variable). On the web, devices last for the
 session unless the host provides storage (`cmd::plotters::set_plotter_store`). Binary `.pc3`
 files are not read; we haven't found a public specification of that format.
 
@@ -101,8 +113,31 @@ In the file name, characters other than letters, digits, spaces and `-_()+,` bec
   - The device sets the output and resolution.
   - `paper` (one of the device's papers) sets the size and margins for this plot.
   - A model-space plot without `paper` uses the device's default paper and orientation.
+  - For Model plots, `center` defaults to `true`, preserving the existing centered output. Set
+    `center: false` with `offset: [x, y]` to place the plotted bounds' lower-left corner from the
+    printable area's lower-left origin; offsets are millimetres, default to `[0, 0]`, and are
+    bounded to ±100,000 mm. PDF and PNG support these controls. SVG plots keep their extents view;
+    an active offset is rejected rather than ignored. Layout plots do not use model offsets.
   - `exportpdf` takes the same options and always writes PDF.
 
-Model-space PDF plots don't apply the paper's margins yet. They fit the drawing inside the
-default margins. PNG plots apply them. SVG plots show a layout's whole sheet, or the
-model-space extents.
+Model-space PDF plots apply the device paper's margins as the printable area (#633; `io/src/pdf.rs`),
+as PNG plots do. SVG plots show a layout's whole sheet, or the model-space extents.
+
+## Plot transparency
+
+Objects plot with their transparency (their own, their layer's when ByLayer, the block
+reference's when ByBlock) only when asked, as in AutoCAD:
+
+- `pagesetup {layout, plotTransparency: bool}` stores the layout's "Plot transparency" (off by
+  default). The Page Setup Manager and the Plot dialog have the checkbox.
+- `plot {plotTransparency?: bool}` (and `exportpdf`, `preview`) overrides it for one plot.
+  Model-space plots have it off unless asked.
+- `PLOTTRANSPARENCYOVERRIDE` decides first: 0 never plots transparency, 1 (default) uses the
+  setting above, 2 always plots it.
+
+PDF plots write it as alpha (`/ExtGState` with `/ca` and `/CA`), PNG plots blend it, SVG plots use
+`opacity`. A plot without transparency is written exactly as before. The DXF plot layout flags
+have no bit for the option, so it isn't saved in DXF or DWG files.
+
+On screen, `TRANSPARENCYDISPLAY` (on by default; the status bar's Transparency button) shows
+transparency; PNG and SVG exports of a drawing always draw it.
